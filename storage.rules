@@ -1,0 +1,76 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function portalUserPath(uid) {
+      return /databases/(default)/documents/portalUsers/$(uid);
+    }
+
+    function portalRole() {
+      return firestore.get(portalUserPath(request.auth.uid)).data.role;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && firestore.exists(portalUserPath(request.auth.uid))
+        && portalRole() == 'admin';
+    }
+
+    function isMaster() {
+      return signedIn()
+        && firestore.exists(portalUserPath(request.auth.uid))
+        && portalRole() == 'master';
+    }
+
+    function managedUserPath(userId) {
+      return /databases/(default)/documents/managedUsers/$(userId);
+    }
+
+    function hasUserDocument(ownerUid, userId) {
+      return firestore.exists(managedUserPath(userId))
+        && firestore.get(managedUserPath(userId)).data.createdBy == ownerUid
+        && firestore.get(managedUserPath(userId)).data.get('aadhaarDocumentPath', null)
+          == 'aadhaarDocuments/' + ownerUid + '/' + userId + '/aadhaar.pdf';
+    }
+
+    function canUpload(ownerUid, userId) {
+      return signedIn()
+        && request.auth.uid == ownerUid
+        && (isAdmin() || isMaster())
+        && (
+          !firestore.exists(managedUserPath(userId))
+          || (
+            firestore.get(managedUserPath(userId)).data.createdBy == ownerUid
+            && firestore.get(managedUserPath(userId)).data.get('approvalStatus', 'approved') == 'pending'
+          )
+        );
+    }
+
+    match /aadhaarDocuments/{ownerUid}/{userId}/aadhaar.pdf {
+      allow create, update: if canUpload(ownerUid, userId)
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType == 'application/pdf';
+
+      allow read: if hasUserDocument(ownerUid, userId)
+        && firestore.get(managedUserPath(userId)).data.get('approvalStatus', 'approved') == 'pending'
+        && (isAdmin() || (isMaster() && request.auth.uid == ownerUid));
+
+      allow delete: if (
+          request.auth != null
+          && request.auth.uid == ownerUid
+          && (isAdmin() || isMaster())
+          && (
+            !firestore.exists(managedUserPath(userId))
+            || (
+              hasUserDocument(ownerUid, userId)
+              && firestore.get(managedUserPath(userId)).data.get('approvalStatus', 'approved') == 'pending'
+            )
+          )
+        )
+        || (isAdmin() && hasUserDocument(ownerUid, userId));
+    }
+  }
+}

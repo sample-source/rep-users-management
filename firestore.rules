@@ -21,12 +21,13 @@ service cloud.firestore {
         && portalRole() == 'master';
     }
 
-    function validManagedUser() {
+    function validManagedUser(userId) {
       return request.resource.data.keys().hasOnly([
           'name', 'email', 'phone', 'firstName', 'lastName', 'aadhaarNumber',
           'aadhaarMobileNumber', 'personalMobileNumber', 'dateOfBirth',
           'bankName', 'branchName', 'accountNumber', 'ifscCode', 'createdBy',
-          'hidden', 'approvalStatus', 'pendingWithdrawalId', 'createdAt', 'updatedAt'
+          'aadhaarDocumentPath', 'hidden', 'approvalStatus', 'pendingWithdrawalId',
+          'createdAt', 'updatedAt'
         ])
         && request.resource.data.keys().hasAll([
           'name', 'phone', 'createdBy', 'hidden', 'createdAt', 'updatedAt'
@@ -35,6 +36,9 @@ service cloud.firestore {
         && (!('email' in request.resource.data.keys()) || request.resource.data.email is string)
         && request.resource.data.phone is string
         && request.resource.data.createdBy is string
+        && (!('aadhaarDocumentPath' in request.resource.data.keys())
+          || request.resource.data.aadhaarDocumentPath
+            == 'aadhaarDocuments/' + request.resource.data.createdBy + '/' + userId + '/aadhaar.pdf')
         && request.resource.data.hidden is bool
         && (!('approvalStatus' in request.resource.data.keys())
           || request.resource.data.approvalStatus in ['pending', 'approved'])
@@ -70,6 +74,10 @@ service cloud.firestore {
     function masterManagedUserUpdateAllowed(userId) {
       return isMaster()
         && resource.data.createdBy == request.auth.uid
+        && (
+          resource.data.get('approvalStatus', 'approved') != 'pending'
+          || request.resource.data.get('aadhaarDocumentPath', null) is string
+        )
         && (
           (
             resource.data.get('pendingWithdrawalId', null) == null
@@ -136,8 +144,9 @@ service cloud.firestore {
       allow get, list: if isAdmin()
         || (isMaster() && resource.data.createdBy == request.auth.uid);
 
-      allow create: if validManagedUser()
+      allow create: if validManagedUser(userId)
         && validNewManagedUserDetails()
+        && request.resource.data.aadhaarDocumentPath is string
         && request.resource.data.hidden == false
         && request.resource.data.get('pendingWithdrawalId', null) == null
         && request.resource.data.createdAt == request.time
@@ -151,7 +160,7 @@ service cloud.firestore {
           )
         );
 
-      allow update: if validManagedUser()
+      allow update: if validManagedUser(userId)
         && request.resource.data.createdBy == resource.data.createdBy
         && request.resource.data.createdAt == resource.data.createdAt
         && (
@@ -169,6 +178,7 @@ service cloud.firestore {
               || (
                 resource.data.get('approvalStatus', 'approved') == 'pending'
                 && request.resource.data.get('approvalStatus', 'approved') == 'approved'
+                && request.resource.data.aadhaarDocumentPath is string
               )
             )
           )
