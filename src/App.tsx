@@ -302,21 +302,21 @@ function App() {
     } catch (error) {
       setPageError(`Couldn't approve ${user.name}: ${getErrorMessage(error)}`)
     }
+  }
 
-    async function deleteUser(user: ManagedUser) {
-      if (!db || profile?.role !== 'admin') return
-      if (user.pendingWithdrawalId) {
-        setPageError(`Couldn't delete ${user.name}: a withdrawal is still pending.`)
-        return
-      }
-      if (!window.confirm(`Delete ${user.name}? This action cannot be undone.`)) return
+  async function deleteUser(user: ManagedUser) {
+    if (!db || profile?.role !== 'admin') return
+    if (user.pendingWithdrawalId) {
+      setPageError(`Couldn't delete ${user.name}: a withdrawal is still pending.`)
+      return
+    }
+    if (!window.confirm(`Delete ${user.name}? This action cannot be undone.`)) return
 
-      setPageError('')
-      try {
-        await deleteDoc(doc(collection(db, 'managedUsers'), user.id))
-      } catch (error) {
-        setPageError(`Couldn't delete ${user.name}: ${getErrorMessage(error)}`)
-      }
+    setPageError('')
+    try {
+      await deleteDoc(doc(collection(db, 'managedUsers'), user.id))
+    } catch (error) {
+      setPageError(`Couldn't delete ${user.name}: ${getErrorMessage(error)}`)
     }
   }
 
