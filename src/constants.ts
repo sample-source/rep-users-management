@@ -24,6 +24,8 @@ export const TIME_PERIOD = {
   MONTH: 'month',
 } as const
 
+export const RECORDS_PAGE_SIZE = 5
+
 export const USER_DIRECTORY_FILTER = {
   PENDING: 'pending',
 } as const

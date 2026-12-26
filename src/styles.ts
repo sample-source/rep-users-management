@@ -1,6 +1,6 @@
 import { createGlobalStyle } from 'styled-components'
 
-export const GlobalStyles = createGlobalStyle`@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+export const GlobalStyles = createGlobalStyle`@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Bodoni+Moda:wght@400;500;600;700;800&display=swap');
 
 :root {
   --canvas: #f3f0e8;
@@ -105,8 +105,8 @@ button:disabled {
   gap: 9px;
   margin: 0 0 29px 4px;
   color: #282936;
-  font-family: Manrope, sans-serif;
-  font-size: 19px;
+  font-family: 'Bodoni Moda', serif;
+  font-size: 24px;
   font-weight: 800;
   letter-spacing: -1px;
   text-decoration: none;
@@ -146,7 +146,7 @@ button:disabled {
   border-radius: 8px;
   background: #f1eadc;
   color: #806541;
-  font-size: 10px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -159,7 +159,7 @@ button:disabled {
 .portal-workspace strong {
   overflow: hidden;
   color: #41414c;
-  font-size: 10px;
+  font-size: 15px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -167,7 +167,7 @@ button:disabled {
 
 .portal-workspace small {
   color: #9595a0;
-  font-size: 9px;
+  font-size: 14px;
 }
 
 .portal-workspace > svg {
@@ -179,7 +179,7 @@ button:disabled {
 .nav-caption {
   padding-left: 9px;
   color: #a0a0aa;
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 1.2px;
 }
@@ -199,7 +199,7 @@ button:disabled {
   border-radius: 7px;
   background: transparent;
   color: #73737f;
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 500;
   text-align: left;
   transition: background 140ms ease, color 140ms ease;
@@ -230,7 +230,7 @@ button:disabled {
   margin-left: auto;
   background: #f0f0f4;
   color: #777783;
-  font-size: 9px;
+  font-size: 14px;
 }
 
 .active .nav-number {
@@ -253,7 +253,7 @@ button:disabled {
   margin-top: auto;
   background: #f7fbf8;
   color: #748b7c;
-  font-size: 9px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -291,7 +291,7 @@ button:disabled {
 .breadcrumb {
   gap: 10px;
   color: #d7d0c3;
-  font-size: 10px;
+  font-size: 15px;
 }
 
 .breadcrumb > span:nth-child(2) {
@@ -313,7 +313,7 @@ button:disabled {
   border-radius: 5px;
   background: rgb(255 255 255 / 10%);
   color: #eadfc9;
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.5px;
 }
@@ -323,7 +323,7 @@ button:disabled {
   align-items: center;
   gap: 5px;
   color: #7a7a85;
-  font-size: 9px;
+  font-size: 14px;
 }
 
 .connection-indicator > span,
@@ -345,7 +345,7 @@ button:disabled {
   border-radius: 50%;
   background: #f1eadc;
   color: #725b39;
-  font-size: 9px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -353,7 +353,7 @@ button:disabled {
   max-width: 130px;
   overflow: hidden;
   color: #585862;
-  font-size: 10px;
+  font-size: 15px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -392,7 +392,7 @@ button:disabled {
 
 .section-eyebrow {
   color: #9797a2;
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 1.35px;
 }
@@ -403,8 +403,8 @@ button:disabled {
   gap: 9px;
   margin: 7px 0 4px;
   color: #292a35;
-  font-family: Manrope, sans-serif;
-  font-size: 27px;
+  font-family: 'Bodoni Moda', serif;
+  font-size: 32px;
   font-weight: 700;
   letter-spacing: -1px;
 }
@@ -420,14 +420,14 @@ button:disabled {
   background: #fff;
   color: #777783;
   font-family: 'DM Sans', sans-serif;
-  font-size: 9px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: 0;
 }
 
 .portal-heading p {
   color: #878792;
-  font-size: 11px;
+  font-size: 16px;
 }
 
 .primary-button {
@@ -442,7 +442,7 @@ button:disabled {
   background: var(--accent);
   box-shadow: 0 3px 7px rgb(83 64 34 / 15%);
   color: #fff;
-  font-size: 10px;
+  font-size: 15px;
   font-weight: 600;
   transition: transform 140ms ease, background 140ms ease;
 }
@@ -458,7 +458,7 @@ button:disabled {
 
 .summary-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 13px;
   margin-bottom: 22px;
 }
@@ -510,15 +510,15 @@ button:disabled {
 .summary-label {
   grid-column: 1 / -1;
   color: #9595a0;
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.75px;
 }
 
 .summary-card strong {
   color: #30303b;
-  font-family: Manrope, sans-serif;
-  font-size: 19px;
+  font-family: 'Bodoni Moda', serif;
+  font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.5px;
 }
@@ -526,7 +526,7 @@ button:disabled {
 .summary-card small {
   overflow: hidden;
   color: #9696a0;
-  font-size: 8px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -551,15 +551,15 @@ button:disabled {
 .panel-title-row h2 {
   margin: 0 0 4px;
   color: #363640;
-  font-family: Manrope, sans-serif;
-  font-size: 13px;
+  font-family: 'Bodoni Moda', serif;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.2px;
 }
 
 .panel-title-row p {
   color: #8b8b96;
-  font-size: 9px;
+  font-size: 14px;
 }
 
 .period-select {
@@ -584,7 +584,7 @@ button:disabled {
   background: transparent;
   color: #63636e;
   cursor: pointer;
-  font-size: 9px;
+  font-size: 14px;
 }
 
 .period-select > svg:last-child {
@@ -617,7 +617,7 @@ button:disabled {
   padding: 0 3px;
   background: transparent;
   color: #858590;
-  font-size: 9px;
+  font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -648,7 +648,7 @@ button:disabled {
   border-radius: 5px;
   background: #f1f1f4;
   color: #787884;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .view-tabs button.selected > span {
@@ -681,7 +681,7 @@ button:disabled {
   outline: 0;
   background: transparent;
   color: #484853;
-  font-size: 9px;
+  font-size: 14px;
 }
 
 .directory-search input:focus-visible {
@@ -701,18 +701,24 @@ button:disabled {
 
 .records-heading {
   min-height: 35px;
-  padding: 0 17px;
+  padding: 6px 17px;
   border-bottom: 1px solid #f0f0f3;
   background: #fcfcfd;
   color: #9999a4;
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.7px;
+  line-height: 1.25;
+}
+
+.records-heading > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .records-heading.user-record,
 .user-record {
-  grid-template-columns: minmax(0, 1.5fr) minmax(95px, 0.75fr) minmax(88px, 0.7fr) minmax(150px, 0.95fr);
+  grid-template-columns: minmax(0, 1.4fr) minmax(95px, 0.75fr) minmax(88px, 0.7fr) minmax(90px, 0.7fr) minmax(85px, 0.65fr) minmax(150px, 0.95fr);
 }
 
 .user-record {
@@ -720,7 +726,7 @@ button:disabled {
   padding: 7px 17px;
   border-bottom: 1px solid #f1f1f4;
   color: #73737e;
-  font-size: 9px;
+  font-size: 14px;
   transition: background 120ms ease;
 }
 
@@ -748,7 +754,7 @@ button:disabled {
   border-radius: 9px;
   background: #f1ebdf;
   color: #7a6340;
-  font-size: 9px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -776,7 +782,7 @@ button:disabled {
 .user-record-main strong {
   overflow: hidden;
   color: #3e3e49;
-  font-size: 10px;
+  font-size: 15px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -785,22 +791,38 @@ button:disabled {
 .user-record-main > span {
   overflow: hidden;
   color: #91919c;
-  font-size: 9px;
+  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .user-contact,
-.user-joined {
+.user-joined,
+.user-commission,
+.user-pending-withdrawals {
   overflow: hidden;
   color: #73737f;
-  font-size: 9px;
+  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.user-commission,
+.user-pending-withdrawals,
+.records-heading.user-record > :nth-child(4),
+.records-heading.user-record > :nth-child(5),
+.records-heading.user-record > :nth-child(6) {
+  text-align: right;
+}
+
+.user-commission,
+.user-pending-withdrawals {
+  font-variant-numeric: tabular-nums;
+}
+
 .user-actions {
   display: flex;
+  min-width: 0;
   align-items: center;
   justify-content: flex-end;
   gap: 5px;
@@ -837,7 +859,7 @@ button:disabled {
   border: 1px solid var(--accent-line);
   background: #fafaff;
   color: var(--accent-deep);
-  font-size: 9px;
+  font-size: 14px;
   font-weight: 500;
 }
 
@@ -851,7 +873,7 @@ button:disabled {
   border-radius: 5px;
   background: #fff6e5;
   color: #9a6a1a;
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -870,7 +892,7 @@ button:disabled {
   align-items: center;
   justify-content: center;
   color: #858590;
-  font-size: 10px;
+  font-size: 15px;
 }
 
 .loading-spinner,
@@ -912,13 +934,13 @@ button:disabled {
 
 .empty-records > strong {
   color: #484853;
-  font-size: 10px;
+  font-size: 15px;
   font-weight: 600;
 }
 
 .empty-records > span:not(.empty-record-icon) {
   color: #92929d;
-  font-size: 9px;
+  font-size: 14px;
 }
 
 .text-action {
@@ -929,7 +951,7 @@ button:disabled {
   margin-top: 3px;
   background: transparent;
   color: var(--accent-deep);
-  font-size: 9px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -939,7 +961,7 @@ button:disabled {
   padding: 7px 17px;
   border-bottom: 1px solid #f1f1f4;
   color: #6f6f7b;
-  font-size: 9px;
+  font-size: 14px;
 }
 
 .withdrawal-record:last-child {
@@ -949,7 +971,14 @@ button:disabled {
 .records-heading.withdrawal-record {
   min-height: 35px;
   color: #9999a4;
-  font-size: 8px;
+  font-size: 13px;
+}
+
+.records-heading.withdrawal-record > :nth-child(2),
+.records-heading.withdrawal-record > :nth-child(3),
+.records-heading.withdrawal-record > :nth-child(4),
+.records-heading.withdrawal-record > :nth-child(6) {
+  text-align: right;
 }
 
 .withdrawal-person {
@@ -979,7 +1008,7 @@ button:disabled {
 .withdrawal-person strong {
   overflow: hidden;
   color: #44444f;
-  font-size: 9px;
+  font-size: 14px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -987,15 +1016,17 @@ button:disabled {
 
 .withdrawal-person small {
   color: #92929d;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .withdrawal-requested,
 .withdrawal-approved,
 .withdrawal-commission {
   color: #555560;
-  font-size: 9px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .withdrawal-commission {
@@ -1009,7 +1040,7 @@ button:disabled {
   gap: 5px;
   padding: 4px 7px;
   border-radius: 5px;
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 500;
   text-transform: capitalize;
 }
@@ -1063,7 +1094,7 @@ button:disabled {
   border-radius: 5px;
   background: #fbf8f1;
   color: var(--accent-deep);
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -1076,13 +1107,19 @@ button:disabled {
 .withdrawal-action .reject-button {
   min-height: 27px;
   padding: 0 8px;
-  font-size: 8px;
+  font-size: 13px;
   white-space: nowrap;
+}
+
+.withdrawal-action {
+  display: flex;
+  min-width: 0;
+  justify-content: flex-end;
 }
 
 .request-date {
   color: #9999a3;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .panel-footer {
@@ -1094,12 +1131,37 @@ button:disabled {
   padding: 0 17px;
   border-top: 1px solid #f0f0f3;
   color: #9696a0;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .panel-footer strong {
   color: #676772;
   font-weight: 600;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #676772;
+  white-space: nowrap;
+}
+
+.pagination-button {
+  display: grid;
+  width: 23px;
+  height: 23px;
+  place-items: center;
+  border: 1px solid #e8e8ee;
+  border-radius: 5px;
+  background: #fff;
+  color: #676772;
+  cursor: pointer;
+}
+
+.pagination-button:disabled {
+  color: #c4c4cc;
+  cursor: not-allowed;
 }
 
 .portal-footer {
@@ -1108,7 +1170,7 @@ button:disabled {
   justify-content: space-between;
   padding: 16px 2px 0;
   color: #a0a0aa;
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .portal-footer > span:last-child {
@@ -1134,7 +1196,7 @@ button:disabled {
   margin-bottom: 15px;
   background: #fff8f7;
   color: #ad493c;
-  font-size: 10px;
+  font-size: 15px;
 }
 
 .error-banner button {
@@ -1207,7 +1269,7 @@ button:disabled {
 
 .modal-eyebrow {
   color: #94939e;
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 1px;
 }
@@ -1215,15 +1277,15 @@ button:disabled {
 .modal-top h2 {
   margin: 5px 0 4px;
   color: #30303b;
-  font-family: Manrope, sans-serif;
-  font-size: 18px;
+  font-family: 'Bodoni Moda', serif;
+  font-size: 23px;
   font-weight: 700;
   letter-spacing: -0.5px;
 }
 
 .modal-top p {
   color: #858590;
-  font-size: 9px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -1242,7 +1304,7 @@ button:disabled {
   display: grid;
   gap: 6px;
   color: #555560;
-  font-size: 9px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -1255,7 +1317,7 @@ button:disabled {
   outline: 0;
   background: #fff;
   color: #454550;
-  font-size: 10px;
+  font-size: 15px;
   font-weight: 400;
 }
 
@@ -1270,7 +1332,7 @@ button:disabled {
 
 .optional-label {
   color: #a2a2ac;
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 400;
 }
 
@@ -1283,7 +1345,7 @@ button:disabled {
   border-radius: 6px;
   background: #f7fbf8;
   color: #718779;
-  font-size: 9px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -1301,12 +1363,12 @@ button:disabled {
   border-radius: 6px;
   background: #f7fbf8;
   color: #6e8475;
-  font-size: 9px;
+  font-size: 14px;
 }
 
 .commission-preview strong {
   color: #44845c;
-  font-size: 11px;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1316,7 +1378,7 @@ button:disabled {
   border-radius: 6px;
   background: #fff8f7;
   color: #ad493c;
-  font-size: 9px;
+  font-size: 14px;
   line-height: 1.45;
 }
 
@@ -1343,7 +1405,7 @@ button:disabled {
   border-radius: 6px;
   background: #fff;
   color: #6f6f7a;
-  font-size: 9px;
+  font-size: 14px;
   font-weight: 500;
 }
 
@@ -1404,7 +1466,7 @@ button:disabled {
 
 .auth-eyebrow {
   color: #92919d;
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 1.2px;
 }
@@ -1412,15 +1474,15 @@ button:disabled {
 .auth-card h1 {
   margin: 7px 0 4px;
   color: #2c2d38;
-  font-family: Manrope, sans-serif;
-  font-size: 22px;
+  font-family: 'Bodoni Moda', serif;
+  font-size: 27px;
   font-weight: 700;
   letter-spacing: -0.8px;
 }
 
 .auth-subtitle {
   color: #858590;
-  font-size: 10px;
+  font-size: 15px;
   line-height: 1.6;
 }
 
@@ -1441,7 +1503,7 @@ button:disabled {
   border-top: 1px solid #f0f0f3;
   margin-top: 19px;
   color: #9696a0;
-  font-size: 9px;
+  font-size: 14px;
   text-align: center;
 }
 
@@ -1455,7 +1517,7 @@ button:disabled {
   margin-top: 16px;
   background: #faf6ed;
   color: #766b5a;
-  font-size: 9px;
+  font-size: 14px;
   line-height: 1.55;
 }
 
@@ -1466,7 +1528,7 @@ button:disabled {
 
 .auth-notice code {
   color: var(--accent-deep);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .google-sign-in {
@@ -1483,7 +1545,7 @@ button:disabled {
   background: #fff;
   color: #3c4043;
   font-family: Arial, sans-serif;
-  font-size: 13px;
+  font-size: 18px;
   font-weight: 500;
   transition: background 140ms ease, box-shadow 140ms ease;
 }
@@ -1506,7 +1568,7 @@ button:disabled {
   place-items: center;
   color: #4285f4;
   font-family: Arial, sans-serif;
-  font-size: 17px;
+  font-size: 22px;
   font-weight: 700;
 }
 
@@ -1516,7 +1578,7 @@ button:disabled {
   gap: 10px;
   margin-top: 20px;
   color: #a0a0aa;
-  font-size: 7px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 1px;
 }
@@ -1584,7 +1646,7 @@ button:disabled {
 
   .records-heading.user-record,
   .user-record {
-    grid-template-columns: minmax(0, 1.3fr) minmax(75px, 0.7fr) minmax(75px, 0.65fr) minmax(138px, 0.95fr);
+    grid-template-columns: minmax(0, 1.3fr) minmax(75px, 0.7fr) minmax(75px, 0.65fr) minmax(82px, 0.7fr) minmax(75px, 0.65fr) minmax(138px, 0.95fr);
   }
 
   .withdrawal-record {
@@ -1683,7 +1745,7 @@ button:disabled {
     flex-direction: column;
     gap: 3px;
     border-radius: 8px;
-    font-size: 8px;
+    font-size: 13px;
   }
 
   .portal-nav button > svg {
@@ -1711,7 +1773,7 @@ button:disabled {
   }
 
   .role-label {
-    font-size: 7px;
+    font-size: 12px;
   }
 
   .connection-indicator {
@@ -1730,7 +1792,7 @@ button:disabled {
 
   .topbar-name {
     max-width: 86px;
-    font-size: 9px;
+    font-size: 14px;
   }
 
   .signout-icon {
@@ -1749,12 +1811,12 @@ button:disabled {
   }
 
   .portal-heading h1 {
-    font-size: 23px;
+    font-size: 28px;
   }
 
   .portal-heading p {
     max-width: 225px;
-    font-size: 9px;
+    font-size: 14px;
     line-height: 1.5;
   }
 
@@ -1762,7 +1824,7 @@ button:disabled {
     min-height: 33px;
     padding: 0 9px;
     margin-top: 18px;
-    font-size: 9px;
+    font-size: 14px;
     white-space: nowrap;
   }
 
@@ -1793,13 +1855,13 @@ button:disabled {
   .summary-label {
     grid-column: 1;
     grid-row: 1;
-    font-size: 7px;
+    font-size: 12px;
   }
 
   .summary-card strong {
     grid-column: 1;
     grid-row: 2;
-    font-size: 16px;
+    font-size: 21px;
   }
 
   .summary-card small {
@@ -1807,7 +1869,7 @@ button:disabled {
     grid-row: 1 / span 2;
     max-width: 128px;
     justify-self: end;
-    font-size: 8px;
+    font-size: 13px;
   }
 
   .panel-title-row {
@@ -1817,7 +1879,7 @@ button:disabled {
 
   .panel-title-row p {
     max-width: 210px;
-    font-size: 8px;
+    font-size: 13px;
     line-height: 1.45;
   }
 
@@ -1840,7 +1902,7 @@ button:disabled {
   .period-select select {
     min-width: 0;
     max-width: 69px;
-    font-size: 8px;
+    font-size: 13px;
   }
 
   .directory-toolbar {
@@ -1856,7 +1918,7 @@ button:disabled {
   }
 
   .view-tabs button {
-    font-size: 8px;
+    font-size: 13px;
   }
 
   .directory-search {
@@ -1907,17 +1969,19 @@ button:disabled {
   }
 
   .user-record.mobile-record .user-contact,
-  .user-record.mobile-record .user-joined {
+  .user-record.mobile-record .user-joined,
+  .user-record.mobile-record .user-commission,
+  .user-record.mobile-record .user-pending-withdrawals {
     display: grid;
     gap: 4px;
     color: #5e5e69;
-    font-size: 9px;
+    font-size: 14px;
   }
 
   .user-record.mobile-record .mobile-label {
     display: block;
     color: #9999a4;
-    font-size: 7px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.6px;
   }
@@ -1925,6 +1989,18 @@ button:disabled {
   .user-record.mobile-record .user-joined {
     justify-self: end;
     text-align: right;
+  }
+
+  .user-record.mobile-record .user-commission {
+    text-align: left;
+  }
+
+  .user-record.mobile-record .user-pending-withdrawals {
+    text-align: right;
+  }
+
+  .user-record.mobile-record .user-pending-withdrawals .mobile-label {
+    text-align: left;
   }
 
   .user-record.mobile-record .user-actions {
@@ -1964,13 +2040,14 @@ button:disabled {
   .withdrawal-record.mobile-record .withdrawal-commission {
     display: grid;
     gap: 4px;
-    font-size: 10px;
+    font-size: 15px;
+    text-align: left;
   }
 
   .withdrawal-record.mobile-record .mobile-label {
     display: block;
     color: #9999a4;
-    font-size: 7px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.45px;
   }
@@ -1986,18 +2063,18 @@ button:disabled {
   .withdrawal-record.mobile-record .review-button {
     min-height: 30px;
     padding: 0 11px;
-    font-size: 9px;
+    font-size: 14px;
   }
 
   .panel-footer {
     min-height: 36px;
     padding: 0 11px;
-    font-size: 7px;
+    font-size: 12px;
   }
 
   .portal-footer {
     padding-top: 13px;
-    font-size: 7px;
+    font-size: 12px;
   }
 
   .modal-backdrop {

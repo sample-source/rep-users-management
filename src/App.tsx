@@ -416,10 +416,6 @@ function App() {
 
   const visibleCount = users.filter((user) => user.approvalStatus === USER_APPROVAL_STATUS.APPROVED && !user.hidden).length
   const hiddenCount = users.filter((user) => user.approvalStatus === USER_APPROVAL_STATUS.APPROVED && user.hidden).length
-  const pendingCount = withdrawals.filter((withdrawal) => withdrawal.status === 'pending').length
-  const commissionTotal = withdrawals
-    .filter((withdrawal) => withdrawal.status === 'approved')
-    .reduce((total, withdrawal) => total + (withdrawal.commissionAmount ?? 0), 0)
   const displayName = profile?.displayName || authUser?.displayName || authUser?.email?.split('@')[0] || 'Team member'
 
   let portalContent: ReactNode
@@ -433,7 +429,7 @@ function App() {
     const isAdmin = profile.role === 'admin'
     portalContent = (
       <div className="portal-shell">
-        <PortalSidebar activeTab={activeTab} isAdmin={isAdmin} pendingCount={pendingCount} visibleCount={visibleCount} onTabChange={setActiveTab} />
+        <PortalSidebar activeTab={activeTab} isAdmin={isAdmin} visibleCount={visibleCount} onTabChange={setActiveTab} />
         <main className="portal-main" id="top">
           <PortalHeader activeTab={activeTab} displayName={displayName} role={profile.role} onSignOut={() => void handleSignOut()} />
           <div className="portal-content">
@@ -447,19 +443,17 @@ function App() {
             <SummaryCards
               visibleCount={visibleCount}
               hiddenCount={hiddenCount}
-              pendingCount={pendingCount}
-              commissionTotal={commissionTotal}
             />
             {activeTab === 'users' ? (
               <UserDirectory
                 users={users}
+                withdrawals={withdrawals}
                 isLoading={isUsersLoading}
                 isAdmin={isAdmin}
                 onCreate={() => { setEditingUser(null); setIsUserModalOpen(true) }}
                 onEdit={(user) => { setEditingUser(user); setIsUserModalOpen(true) }}
                 onToggleVisibility={(user) => void toggleUserVisibility(user)}
                 onApproveUser={(user) => void approveUser(user)}
-                pendingWithdrawalUserIds={withdrawals.filter((withdrawal) => withdrawal.status === 'pending').map((withdrawal) => withdrawal.userId)}
                 onRequestWithdrawal={setWithdrawalUser}
               />
             ) : (
