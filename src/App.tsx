@@ -13,12 +13,11 @@ import {
   where,
   type CollectionReference,
 } from 'firebase/firestore'
-import { Plus, X } from 'lucide-react'
+import { ArrowLeftRight, UserRoundPlus, X } from 'lucide-react'
 import { AccessDenied } from './components/AccessDenied'
 import { PortalHeader } from './components/PortalHeader'
 import { PortalSidebar } from './components/PortalSidebar'
 import { SignInScreen } from './components/SignInScreen'
-import { SummaryCards } from './components/SummaryCards'
 import { UserDirectory } from './components/UserDirectory'
 import { UserFormModal } from './components/UserFormModal'
 import { WithdrawalList } from './components/WithdrawalList'
@@ -66,15 +65,31 @@ function getRoleLookupError(error: unknown) {
   return `Couldn't verify your portal role: ${getErrorMessage(error)}`
 }
 
-function PageHeading({ tab, isAdmin, count, onAddUser }: { tab: ActiveTab; isAdmin: boolean; count: number; onAddUser: () => void }) {
+function PageHeading({
+  tab,
+  isAdmin,
+  isLoading,
+  onAddUser,
+  onAddWithdrawal,
+}: {
+  tab: ActiveTab
+  isAdmin: boolean
+  isLoading: boolean
+  onAddUser: () => void
+  onAddWithdrawal: () => void
+}) {
   return (
     <section className="portal-heading">
       <div>
         <span className="section-eyebrow">{isAdmin ? 'ADMINISTRATION' : 'YOUR WORKSPACE'}</span>
-        <h1>{tab === 'users' ? 'Users' : 'Withdrawals'} <span className="heading-counter">{count}</span></h1>
+        <h1>{tab === 'users' ? 'Users' : 'Withdrawals'}</h1>
         <p>{tab === 'users' ? 'Manage your users and raise withdrawal requests.' : 'Review request amounts, status, and user commission.'}</p>
       </div>
-      {tab === 'users' && <button type="button" className="primary-button" onClick={onAddUser}><Plus size={16} />Add user</button>}
+      {tab === 'users' ? (
+        <button type="button" className="primary-button user-create-button" aria-label="Add user" title="Add user" onClick={onAddUser}><UserRoundPlus size={17} /></button>
+      ) : (
+        <button type="button" className="primary-button withdrawal-create-button" aria-label="Add withdrawal" title="Add withdrawal" disabled={isLoading} onClick={onAddWithdrawal}><ArrowLeftRight size={16} /></button>
+      )}
     </section>
   )
 }
@@ -94,6 +109,7 @@ function App() {
   const [isUserModalOpen, setIsUserModalOpen] = useState(false)
   const [editingUser, setEditingUser] = useState<ManagedUser | null>(null)
   const [withdrawalUser, setWithdrawalUser] = useState<ManagedUser | null>(null)
+  const [isWithdrawalModalOpen, setIsWithdrawalModalOpen] = useState(false)
   const [reviewedWithdrawal, setReviewedWithdrawal] = useState<Withdrawal | null>(null)
 
   useEffect(() => {
@@ -258,8 +274,6 @@ function App() {
         updatedAt: serverTimestamp(),
       })
     }
-    setIsUserModalOpen(false)
-    setEditingUser(null)
   }
 
   async function toggleUserVisibility(user: ManagedUser) {
@@ -286,6 +300,16 @@ function App() {
     } catch (error) {
       setPageError(`Couldn't approve ${user.name}: ${getErrorMessage(error)}`)
     }
+  }
+
+  function openWithdrawalModal(user: ManagedUser | null = null) {
+    setWithdrawalUser(user)
+    setIsWithdrawalModalOpen(true)
+  }
+
+  function closeWithdrawalModal() {
+    setIsWithdrawalModalOpen(false)
+    setWithdrawalUser(null)
   }
 
   async function createWithdrawal(user: ManagedUser, amount: number) {
@@ -322,7 +346,6 @@ function App() {
         updatedAt: serverTimestamp(),
       })
     })
-    setWithdrawalUser(null)
     setActiveTab('withdrawals')
   }
 
@@ -415,6 +438,14 @@ function App() {
   }
 
   const visibleCount = users.filter((user) => user.approvalStatus === USER_APPROVAL_STATUS.APPROVED && !user.hidden).length
+  const pendingWithdrawalUserIds = new Set(withdrawals
+    .filter((withdrawal) => withdrawal.status === 'pending')
+    .map((withdrawal) => withdrawal.userId))
+  const eligibleWithdrawalUsers = users.filter((user) => (
+    user.approvalStatus === USER_APPROVAL_STATUS.APPROVED
+    && !user.hidden
+    && !pendingWithdrawalUserIds.has(user.id)
+  ))
   const displayName = profile?.displayName || authUser?.displayName || authUser?.email?.split('@')[0] || 'Team member'
 
   let portalContent: ReactNode
@@ -436,10 +467,10 @@ function App() {
             <PageHeading
               tab={activeTab}
               isAdmin={isAdmin}
-              count={activeTab === 'users' ? users.length : withdrawals.length}
+              isLoading={isUsersLoading || areWithdrawalsLoading}
               onAddUser={() => { setEditingUser(null); setIsUserModalOpen(true) }}
+              onAddWithdrawal={() => openWithdrawalModal()}
             />
-            {activeTab === 'withdrawals' && <SummaryCards withdrawalCount={withdrawals.length} />}
             {activeTab === 'users' ? (
               <UserDirectory
                 users={users}
@@ -450,7 +481,7 @@ function App() {
                 onEdit={(user) => { setEditingUser(user); setIsUserModalOpen(true) }}
                 onToggleVisibility={(user) => void toggleUserVisibility(user)}
                 onApproveUser={(user) => void approveUser(user)}
-                onRequestWithdrawal={setWithdrawalUser}
+                onRequestWithdrawal={(user) => openWithdrawalModal(user)}
               />
             ) : (
               <WithdrawalList
@@ -465,8 +496,8 @@ function App() {
             )}
           </div>
         </main>
-        {isUserModalOpen && <UserFormModal user={editingUser} requireAdminApproval={profile.role === 'master'} onClose={() => setIsUserModalOpen(false)} onSave={saveUser} />}
-        {withdrawalUser && <WithdrawalRequestModal user={withdrawalUser} onClose={() => setWithdrawalUser(null)} onSubmit={(amount) => createWithdrawal(withdrawalUser, amount)} />}
+        {isUserModalOpen && <UserFormModal user={editingUser} requireAdminApproval={profile.role === 'master'} onClose={() => { setIsUserModalOpen(false); setEditingUser(null) }} onSave={saveUser} />}
+        {isWithdrawalModalOpen && <WithdrawalRequestModal users={eligibleWithdrawalUsers} initialUser={withdrawalUser} isLoading={isUsersLoading || areWithdrawalsLoading} onClose={closeWithdrawalModal} onSubmit={createWithdrawal} />}
         {reviewedWithdrawal && isAdmin && <WithdrawalReviewModal withdrawal={reviewedWithdrawal} onClose={() => setReviewedWithdrawal(null)} onDecision={decideWithdrawal} />}
       </div>
     )

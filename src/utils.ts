@@ -50,3 +50,8 @@ export function getInitials(name: string) {
 export function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Something went wrong. Please try again.'
 }
+
+export async function waitForMinimumDuration(startedAt: number, duration: number) {
+  const remaining = Math.max(0, duration - (Date.now() - startedAt))
+  if (remaining) await new Promise<void>((resolve) => setTimeout(resolve, remaining))
+}

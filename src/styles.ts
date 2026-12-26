@@ -409,22 +409,6 @@ button:disabled {
   letter-spacing: -1px;
 }
 
-.heading-counter {
-  display: grid;
-  min-width: 23px;
-  height: 21px;
-  place-items: center;
-  padding: 0 5px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  background: #fff;
-  color: #777783;
-  font-family: 'DM Sans', sans-serif;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
 .portal-heading p {
   color: #878792;
   font-size: 16px;
@@ -456,79 +440,10 @@ button:disabled {
   opacity: 0.58;
 }
 
-.summary-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 13px;
-  margin-bottom: 22px;
-}
-
-.summary-card {
-  display: flex;
-  min-height: 88px;
-  align-items: center;
-  gap: 12px;
-  padding: 13px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--surface);
-  box-shadow: 0 5px 14px rgb(69 55 35 / 7%);
-}
-
-.summary-icon {
-  display: grid;
-  width: 35px;
-  height: 35px;
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: 9px;
-}
-
-.summary-icon.people {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.summary-icon.pending {
-  background: #fff3e9;
-  color: #c8834f;
-}
-
-.summary-icon.commission {
-  background: #eaf7ef;
-  color: #579b70;
-}
-
-.summary-card > div {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: 2px 6px;
-}
-
-.summary-label {
-  grid-column: 1 / -1;
-  color: #9595a0;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.75px;
-}
-
-.summary-card strong {
-  color: #30303b;
-  font-family: 'Bodoni Moda', serif;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.5px;
-}
-
-.summary-card small {
-  overflow: hidden;
-  color: #9696a0;
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.user-create-button,
+.withdrawal-create-button {
+  width: 36px;
+  padding: 0;
 }
 
 .portal-panel {
@@ -600,6 +515,49 @@ button:disabled {
   padding: 0 17px;
   border-top: 1px solid #f0f0f3;
   border-bottom: 1px solid #f0f0f3;
+}
+
+.withdrawal-status-toolbar {
+  min-height: 0;
+  justify-content: flex-start;
+  padding: 10px 17px;
+  margin-bottom: 8px;
+  border: 0;
+}
+
+.withdrawal-status-toolbar .view-tabs {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px;
+  border-radius: 8px;
+  background: #f7f5f0;
+}
+
+.withdrawal-status-toolbar .view-tabs button {
+  min-height: 34px;
+  min-width: 0;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.withdrawal-status-toolbar .view-tabs button:hover {
+  background: #eeece7;
+  color: #5e594f;
+}
+
+.withdrawal-status-toolbar .view-tabs button.selected {
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(52 43 29 / 12%);
+  color: var(--accent-deep);
+}
+
+.withdrawal-status-toolbar .view-tabs button.selected::after {
+  display: none;
 }
 
 .view-tabs {
@@ -694,6 +652,11 @@ button:disabled {
 
 .records-heading,
 .user-record,
+.withdrawal-record {
+  display: grid;
+  align-items: center;
+}
+
 .withdrawal-user-group {
   overflow: hidden;
   border: 1px solid #e8e2d8;
@@ -730,11 +693,6 @@ button:disabled {
   margin-left: auto;
   color: #85838b;
   font-size: 12px;
-}
-
-.withdrawal-record {
-  display: grid;
-  align-items: center;
 }
 
 .records-heading {
@@ -1148,6 +1106,26 @@ button:disabled {
   font-weight: 600;
 }
 
+.list-total-box {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 17px;
+  border-top: 1px solid #e8e2d8;
+  background: #faf8f3;
+  color: #797781;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.list-total-box strong {
+  color: #55545c;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
 .pagination-controls {
   display: flex;
   align-items: center;
@@ -1238,6 +1216,55 @@ button:disabled {
   animation: modal-enter 160ms ease-out;
 }
 
+.save-result {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 38px 26px 30px;
+  text-align: center;
+}
+
+.save-result-icon {
+  display: grid;
+  width: 68px;
+  height: 68px;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.save-result.success .save-result-icon {
+  background: #eaf6ed;
+  color: #438d5e;
+  animation: success-pop 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.save-result.failure .save-result-icon {
+  background: #fff0ef;
+  color: #b65f53;
+  animation: failure-shake 480ms ease-out;
+}
+
+.save-result h2 {
+  margin: 0;
+  color: #30303b;
+  font-family: 'Bodoni Moda', serif;
+  font-size: 25px;
+}
+
+.save-result p {
+  max-width: 410px;
+  margin: 0;
+  color: #777783;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.save-result .form-actions {
+  justify-content: center;
+  width: 100%;
+  padding-top: 8px;
+}
+
 .modal-top {
   position: relative;
   padding: 20px 22px 16px;
@@ -1317,7 +1344,8 @@ button:disabled {
   font-weight: 600;
 }
 
-.form-field input {
+.form-field input,
+.form-field select {
   width: 100%;
   height: 35px;
   padding: 0 10px;
@@ -1330,11 +1358,17 @@ button:disabled {
   font-weight: 400;
 }
 
+.form-field select {
+  appearance: auto;
+  cursor: pointer;
+}
+
 .form-field input::placeholder {
   color: #aaaab3;
 }
 
-.form-field input:focus {
+.form-field input:focus,
+.form-field select:focus {
   border-color: #aaa6eb;
   box-shadow: 0 0 0 2px rgb(113 108 224 / 9%);
 }
@@ -1814,6 +1848,7 @@ button:disabled {
   }
 
   .portal-heading {
+    flex-wrap: wrap;
     align-items: flex-start;
     gap: 8px;
     margin-bottom: 16px;
@@ -1832,53 +1867,15 @@ button:disabled {
   .portal-heading > .primary-button {
     min-height: 33px;
     padding: 0 9px;
-    margin-top: 18px;
+    margin-top: 4px;
     font-size: 14px;
     white-space: nowrap;
   }
 
-  .summary-grid {
-    grid-template-columns: 1fr;
-    gap: 8px;
-    margin-bottom: 15px;
-  }
-
-  .summary-card {
-    min-height: 64px;
-    gap: 10px;
-    padding: 9px 11px;
-  }
-
-  .summary-icon {
-    width: 32px;
-    height: 32px;
-  }
-
-  .summary-card > div {
-    flex: 1;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 1px 8px;
-  }
-
-  .summary-label {
-    grid-column: 1;
-    grid-row: 1;
-    font-size: 12px;
-  }
-
-  .summary-card strong {
-    grid-column: 1;
-    grid-row: 2;
-    font-size: 21px;
-  }
-
-  .summary-card small {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    max-width: 128px;
-    justify-self: end;
-    font-size: 13px;
+  .portal-heading > .user-create-button,
+  .portal-heading > .withdrawal-create-button {
+    width: 33px;
+    padding: 0;
   }
 
   .panel-title-row {
@@ -1924,6 +1921,24 @@ button:disabled {
     width: 100%;
     height: 36px;
     gap: 20px;
+  }
+
+  .withdrawal-status-toolbar .view-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    height: auto;
+    gap: 4px;
+  }
+
+  .withdrawal-status-toolbar {
+    padding: 8px 11px;
+    margin-bottom: 6px;
+  }
+
+  .withdrawal-status-toolbar .view-tabs button {
+    min-height: 33px;
+    gap: 4px;
+    padding: 0 3px;
+    font-size: 12px;
   }
 
   .view-tabs button {
@@ -2152,6 +2167,38 @@ button:disabled {
   to {
     transform: translateY(0);
     opacity: 1;
+  }
+}
+
+@keyframes success-pop {
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+
+  70% {
+    transform: scale(1.08);
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes failure-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  25%,
+  75% {
+    transform: translateX(-4px);
+  }
+
+  50% {
+    transform: translateX(4px);
   }
 }
 

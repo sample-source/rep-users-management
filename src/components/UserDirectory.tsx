@@ -163,6 +163,7 @@ export function UserDirectory({
         {isLoading ? <div className={USER_DIRECTORY.LOADING_LINE_CLASS}><span className={USER_DIRECTORY.LOADING_SPINNER_CLASS} />{USER_DIRECTORY.LOADING_USERS}</div> : filteredUsers.length ? pageUsers.map((user) => userRecord(user, true)) : emptyState}
       </div>
       <footer className={USER_DIRECTORY.PANEL_FOOTER_CLASS}><span>{USER_DIRECTORY.SHOWING} <strong>{firstUserNumber}–{lastUserNumber}</strong> of <strong>{filteredUsers.length}</strong> {filteredUsers.length === 1 ? USER_DIRECTORY.USER_SINGULAR : USER_DIRECTORY.USER_PLURAL}</span><span>{USER_DIRECTORY.DATE_FILTER_NOTE}</span><div className="pagination-controls"><button type="button" className="pagination-button" aria-label="Previous users" disabled={currentPage === 0 || isLoading} onClick={() => setPage(currentPage - 1)}><ChevronLeft size={14} /></button><span>{pageCount ? `${currentPage + 1} / ${pageCount}` : '0 / 0'}</span><button type="button" className="pagination-button" aria-label="Next users" disabled={currentPage >= pageCount - 1 || isLoading} onClick={() => setPage(currentPage + 1)}><ChevronRight size={14} /></button></div></footer>
+      <div className="list-total-box"><span>Total users</span><strong>{users.length}</strong></div>
     </Panel>
   )
 }
