@@ -43,7 +43,7 @@ jobs:
             VITE_FIREBASE_APP_ID
           do
             if [[ -z "${!name}" ]]; then
-              echo "::error::Missing repository Actions secret: $name"
+              echo "::error::Missing Actions secret: $name"
               missing=1
             fi
           done

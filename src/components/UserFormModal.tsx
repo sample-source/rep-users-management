@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Check, UserRound, X } from 'lucide-react'
 import styled from 'styled-components'
-import { AADHAAR_DOCUMENT, USER_FORM_MODAL } from '../constants'
+import { USER_FORM_MODAL } from '../constants'
 import type { ManagedUser, UserFormValues } from '../types'
 import { getErrorMessage } from '../utils'
 
@@ -27,12 +27,11 @@ function isOlderThan18(dateOfBirth: string) {
 type UserFormModalProps = {
   user: ManagedUser | null
   requireAdminApproval: boolean
-  requireAadhaarPdf: boolean
   onClose: () => void
   onSave: (values: UserFormValues) => Promise<void>
 }
 
-export function UserFormModal({ user, requireAdminApproval, requireAadhaarPdf, onClose, onSave }: UserFormModalProps) {
+export function UserFormModal({ user, requireAdminApproval, onClose, onSave }: UserFormModalProps) {
   const legacyNameParts = (user?.name ?? USER_FORM_MODAL.EMPTY_VALUE).trim().split(/\s+/)
   const [values, setValues] = useState<UserFormValues>({
     name: user?.name ?? USER_FORM_MODAL.EMPTY_VALUE,
@@ -47,7 +46,6 @@ export function UserFormModal({ user, requireAdminApproval, requireAadhaarPdf, o
     branchName: user?.branchName ?? USER_FORM_MODAL.EMPTY_VALUE,
     accountNumber: user?.accountNumber ?? USER_FORM_MODAL.EMPTY_VALUE,
     ifscCode: user?.ifscCode ?? USER_FORM_MODAL.EMPTY_VALUE,
-    aadhaarPdfFile: null,
   })
   const [error, setError] = useState<string>(USER_FORM_MODAL.EMPTY_VALUE)
   const [isSaving, setIsSaving] = useState(false)
@@ -59,30 +57,8 @@ export function UserFormModal({ user, requireAdminApproval, requireAadhaarPdf, o
       setError(USER_FORM_MODAL.AGE_ERROR)
       return
     }
-    if (requireAadhaarPdf && !values.aadhaarPdfFile) {
-      setError(AADHAAR_DOCUMENT.FILE_REQUIRED_ERROR)
-      return
-    }
-    if (values.aadhaarPdfFile && values.aadhaarPdfFile.size > AADHAAR_DOCUMENT.MAX_FILE_SIZE_BYTES) {
-      setError(AADHAAR_DOCUMENT.FILE_SIZE_ERROR)
-      return
-    }
-    if (
-      values.aadhaarPdfFile
-      && (
-        !values.aadhaarPdfFile.name.toLowerCase().endsWith('.pdf')
-        || (values.aadhaarPdfFile.type && values.aadhaarPdfFile.type !== AADHAAR_DOCUMENT.MIME_TYPE)
-      )
-    ) {
-      setError(AADHAAR_DOCUMENT.FILE_TYPE_ERROR)
-      return
-    }
     setIsSaving(true)
     try {
-      if (values.aadhaarPdfFile && await values.aadhaarPdfFile.slice(0, 5).text() !== '%PDF-') {
-        setError(AADHAAR_DOCUMENT.FILE_CONTENT_ERROR)
-        return
-      }
       const firstName = values.firstName.trim()
       const lastName = values.lastName.trim()
       await onSave({
@@ -98,7 +74,6 @@ export function UserFormModal({ user, requireAdminApproval, requireAadhaarPdf, o
         branchName: values.branchName.trim(),
         accountNumber: values.accountNumber.trim(),
         ifscCode: values.ifscCode.trim().toUpperCase(),
-        aadhaarPdfFile: values.aadhaarPdfFile,
       })
     } catch (saveError) {
       setError(`${USER_FORM_MODAL.SAVE_ERROR_PREFIX}${getErrorMessage(saveError)}`)
@@ -144,18 +119,6 @@ export function UserFormModal({ user, requireAdminApproval, requireAadhaarPdf, o
             {USER_FORM_MODAL.AADHAAR_LABEL}
             <input required type={USER_FORM_MODAL.TEXT_TYPE} inputMode={USER_FORM_MODAL.NUMERIC_INPUT_MODE} pattern={USER_FORM_MODAL.AADHAAR_PATTERN} maxLength={12} value={values.aadhaarNumber} onChange={(event) => setValues({ ...values, aadhaarNumber: event.target.value })} placeholder={USER_FORM_MODAL.AADHAAR_PLACEHOLDER} />
           </label>
-          {requireAadhaarPdf && (
-            <label className={USER_FORM_MODAL.FORM_FIELD_CLASS}>
-              {AADHAAR_DOCUMENT.FILE_LABEL}
-              <input
-                required
-                type="file"
-                accept={AADHAAR_DOCUMENT.ACCEPTED_FILE_TYPES}
-                onChange={(event) => setValues({ ...values, aadhaarPdfFile: event.target.files?.[0] ?? null })}
-              />
-              <span>{AADHAAR_DOCUMENT.FILE_HELP}</span>
-            </label>
-          )}
           <label className={USER_FORM_MODAL.FORM_FIELD_CLASS}>
             {USER_FORM_MODAL.AADHAAR_MOBILE_LABEL}
             <input required type={USER_FORM_MODAL.TEL_TYPE} inputMode={USER_FORM_MODAL.NUMERIC_INPUT_MODE} pattern={USER_FORM_MODAL.INDIAN_MOBILE_PATTERN} maxLength={10} value={values.aadhaarMobileNumber} onChange={(event) => setValues({ ...values, aadhaarMobileNumber: event.target.value })} placeholder={USER_FORM_MODAL.INDIAN_MOBILE_PLACEHOLDER} />

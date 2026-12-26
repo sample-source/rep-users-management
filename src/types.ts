@@ -33,7 +33,6 @@ export type ManagedUserData = {
   branchName?: string
   accountNumber?: string
   ifscCode?: string
-  aadhaarDocumentPath?: string
   createdBy: string
   hidden: boolean
   approvalStatus?: UserApprovalStatus
@@ -88,5 +87,4 @@ export type UserFormValues = Pick<
   branchName: string
   accountNumber: string
   ifscCode: string
-  aadhaarPdfFile: File | null
 }
