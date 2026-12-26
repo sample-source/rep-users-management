@@ -105,7 +105,7 @@ export function UserDirectory({
         <div className={USER_DIRECTORY.USER_CONTACT_CLASS}><span className={USER_DIRECTORY.MOBILE_LABEL_CLASS}>{USER_DIRECTORY.PHONE_LABEL}</span>{user.phone || USER_DIRECTORY.PHONE_FALLBACK}</div>
         <div className={USER_DIRECTORY.USER_JOINED_CLASS}><span className={USER_DIRECTORY.MOBILE_LABEL_CLASS}>{USER_DIRECTORY.CREATED_LABEL}</span>{formatDate(user.createdAt)}</div>
         <div className="user-commission"><span className={USER_DIRECTORY.MOBILE_LABEL_CLASS}>COMMISSION</span>{formatAmount(commissionByUserId.get(user.id) ?? 0)}</div>
-        <div className="user-pending-withdrawals"><span className={USER_DIRECTORY.MOBILE_LABEL_CLASS}>PENDING WITHDRAWALS</span>{pendingWithdrawalCount}</div>
+        <div className="user-pending-withdrawals"><span className={USER_DIRECTORY.MOBILE_LABEL_CLASS}>PENDING</span>{pendingWithdrawalCount}</div>
         <div className={USER_DIRECTORY.USER_ACTIONS_CLASS}>
           <button type={USER_DIRECTORY.BUTTON_TYPE} title={masterLocked ? USER_DIRECTORY.CANNOT_EDIT_PENDING_TITLE : USER_DIRECTORY.EDIT_USER_TITLE} aria-label={`${USER_DIRECTORY.EDIT_USER_ARIA_PREFIX}${user.name}`} disabled={masterLocked} onClick={() => onEdit(user)}><UserRound size={15} /></button>
           {masterLocked && <span className={USER_DIRECTORY.APPROVAL_PENDING_CLASS}>{USER_DIRECTORY.WITHDRAWAL_PENDING}</span>}
@@ -155,7 +155,7 @@ export function UserDirectory({
         </div>
         <label className={USER_DIRECTORY.DIRECTORY_SEARCH_CLASS}><Search size={15} /><input type={USER_DIRECTORY.SEARCH_TYPE} placeholder={USER_DIRECTORY.SEARCH_PLACEHOLDER} value={search} onChange={(event) => { setSearch(event.target.value); setPage(0) }} aria-label={USER_DIRECTORY.SEARCH_ARIA} /></label>
       </div>
-      <div className={`${USER_DIRECTORY.RECORDS_HEADING_CLASS}${USER_DIRECTORY.SEARCH_SEPARATOR}${USER_DIRECTORY.USER_RECORD_CLASS}`}><span>{USER_DIRECTORY.USER_COLUMN}</span><span>{USER_DIRECTORY.PHONE_COLUMN}</span><span>{USER_DIRECTORY.CREATED_COLUMN}</span><span>COMMISSION</span><span>PENDING WITHDRAWALS</span><span>{USER_DIRECTORY.ACTIONS_COLUMN}</span></div>
+      <div className={`${USER_DIRECTORY.RECORDS_HEADING_CLASS}${USER_DIRECTORY.SEARCH_SEPARATOR}${USER_DIRECTORY.USER_RECORD_CLASS}`}><span>{USER_DIRECTORY.USER_COLUMN}</span><span>{USER_DIRECTORY.PHONE_COLUMN}</span><span>{USER_DIRECTORY.CREATED_COLUMN}</span><span>COMMISSION</span><span>PENDING</span><span>{USER_DIRECTORY.ACTIONS_COLUMN}</span></div>
       <div className={USER_DIRECTORY.DESKTOP_RECORDS_CLASS}>
         {isLoading ? <div className={USER_DIRECTORY.LOADING_LINE_CLASS}><span className={USER_DIRECTORY.LOADING_SPINNER_CLASS} />{USER_DIRECTORY.LOADING_USERS}</div> : filteredUsers.length ? pageUsers.map((user) => userRecord(user)) : emptyState}
       </div>

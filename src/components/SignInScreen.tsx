@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth'
-import { Cloud, UsersRound } from 'lucide-react'
+import { AlertTriangle, Cloud } from 'lucide-react'
 import styled from 'styled-components'
+import portalIllustration from '../assets/hero.png'
 import { SIGN_IN_SCREEN } from '../constants'
 import { auth } from '../firebase'
 import { getErrorMessage } from '../utils'
 
 const SignInCard = styled.section.attrs({ className: 'auth-card' })`
-  width: min(390px, 100%);
+  width: min(420px, 100%);
 `
 
 export function SignInScreen() {
@@ -33,10 +34,12 @@ export function SignInScreen() {
   return (
     <main className="auth-screen">
       <SignInCard>
-        <div className="brand-mark"><UsersRound size={20} /></div>
-        <span className="auth-eyebrow">TEAM MANAGEMENT PORTAL</span>
-        <h1>Welcome back</h1>
-        <p className="auth-subtitle">Sign in to manage your people and withdrawals.</p>
+        <div className="auth-illustration-wrap">
+          <img className="auth-illustration" src={portalIllustration} alt="" />
+        </div>
+        <span className="auth-eyebrow">MEMBER ACCESS</span>
+        <h1>Replenish User Portal</h1>
+        <p className="auth-subtitle">Sign in securely with your approved portal account.</p>
         {!auth && (
           <div className="auth-notice" role="status">
             <Cloud size={17} />
@@ -45,11 +48,22 @@ export function SignInScreen() {
         )}
         {error && <p className="form-error sign-in-error" role="alert">{error}</p>}
         <button type="button" className="google-sign-in" onClick={() => void handleGoogleSignIn()} disabled={!auth || isSigningIn}>
-          {isSigningIn ? <span className="button-spinner" /> : <GoogleIcon />}
-          <span>{isSigningIn ? 'Connecting to Google...' : 'Continue with Google'}</span>
+          {isSigningIn && <span className="button-spinner" />}
+          <span>
+            {isSigningIn ? 'Connecting to Google...' : (
+              <>Sign in with <span className="google-word"><span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span></span></>
+            )}
+          </span>
         </button>
-        <div className="auth-divider"><span>SECURE STAFF ACCESS</span></div>
-        <p className="auth-footnote">Use the Google account approved for your portal role. If sign-in shows a configuration error, check that Google is enabled in Firebase Authentication.</p>
+        <div className="auth-divider"><span>SECURE PORTAL ACCESS</span></div>
+        <p className="auth-footnote">
+          <AlertTriangle size={15} aria-hidden="true" />
+          <span>
+            Use the account approved for the portal role.
+            <br />
+            In case of issues, contact app admin.
+          </span>
+        </p>
       </SignInCard>
     </main>
   )
@@ -78,8 +92,4 @@ function getSignInErrorMessage(error: unknown) {
   }
 
   return message
-}
-
-function GoogleIcon() {
-  return <span className="google-g" aria-hidden="true">G</span>
 }
