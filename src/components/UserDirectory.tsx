@@ -10,6 +10,7 @@ import {
   EyeOff,
   Plus,
   Search,
+  Trash2,
   UserRound,
   UsersRound,
 } from 'lucide-react'
@@ -34,6 +35,7 @@ type UserDirectoryProps = {
   isAdmin: boolean
   onCreate: () => void
   onEdit: (user: ManagedUser) => void
+  onDelete: (user: ManagedUser) => void
   onToggleVisibility: (user: ManagedUser) => void
   onApproveUser: (user: ManagedUser) => void
   onRequestWithdrawal: (user: ManagedUser) => void
@@ -48,6 +50,7 @@ export function UserDirectory({
   isAdmin,
   onCreate,
   onEdit,
+  onDelete,
   onToggleVisibility,
   onApproveUser,
   onRequestWithdrawal,
@@ -107,7 +110,24 @@ export function UserDirectory({
         <div className="user-commission"><span className={USER_DIRECTORY.MOBILE_LABEL_CLASS}>COMMISSION</span>{formatAmount(commissionByUserId.get(user.id) ?? 0)}</div>
         <div className="user-pending-withdrawals"><span className={USER_DIRECTORY.MOBILE_LABEL_CLASS}>PENDING</span>{pendingWithdrawalCount}</div>
         <div className={USER_DIRECTORY.USER_ACTIONS_CLASS}>
-          <button type={USER_DIRECTORY.BUTTON_TYPE} title={masterLocked ? USER_DIRECTORY.CANNOT_EDIT_PENDING_TITLE : USER_DIRECTORY.EDIT_USER_TITLE} aria-label={`${USER_DIRECTORY.EDIT_USER_ARIA_PREFIX}${user.name}`} disabled={masterLocked} onClick={() => onEdit(user)}><UserRound size={15} /></button>
+          {isAdmin && (
+            <button
+              type={USER_DIRECTORY.BUTTON_TYPE}
+              title={masterLocked ? USER_DIRECTORY.CANNOT_EDIT_PENDING_TITLE : USER_DIRECTORY.EDIT_USER_TITLE}
+              aria-label={`${USER_DIRECTORY.EDIT_USER_ARIA_PREFIX}${user.name}`}
+              disabled={masterLocked}
+              onClick={() => onEdit(user)}
+            ><UserRound size={15} /></button>
+          )}
+          {isAdmin && (
+            <button
+              type={USER_DIRECTORY.BUTTON_TYPE}
+              title={withdrawalPending ? USER_DIRECTORY.CANNOT_DELETE_PENDING_TITLE : USER_DIRECTORY.DELETE_USER_TITLE}
+              aria-label={`${USER_DIRECTORY.DELETE_USER_ARIA_PREFIX}${user.name}`}
+              disabled={withdrawalPending}
+              onClick={() => onDelete(user)}
+            ><Trash2 size={15} /></button>
+          )}
           {masterLocked && <span className={USER_DIRECTORY.APPROVAL_PENDING_CLASS}>{USER_DIRECTORY.WITHDRAWAL_PENDING}</span>}
           {user.approvalStatus === USER_APPROVAL_STATUS.PENDING ? (
             isAdmin ? (

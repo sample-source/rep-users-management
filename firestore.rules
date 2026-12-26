@@ -177,7 +177,8 @@ service cloud.firestore {
             == resource.data.get('approvalStatus', 'approved')
         );
 
-      allow delete: if false;
+      allow delete: if isAdmin()
+        && resource.data.get('pendingWithdrawalId', null) == null;
     }
 
     match /withdrawals/{withdrawalId} {

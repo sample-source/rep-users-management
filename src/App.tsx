@@ -3,6 +3,7 @@ import { onAuthStateChanged, signOut, type User as FirebaseUser } from 'firebase
 import {
   addDoc,
   collection,
+  deleteDoc,
   doc,
   getDocs,
   onSnapshot,
@@ -241,6 +242,7 @@ function App() {
 
   async function saveUser(values: UserFormValues) {
     if (!db || !authUser) throw new Error('Firebase is not connected.')
+    if (editingUser && profile?.role !== 'admin') throw new Error('Only admins can edit users.')
 
     const usersCollection = collection(db, 'managedUsers')
     const ownerUid = editingUser?.createdBy ?? authUser.uid
@@ -299,6 +301,22 @@ function App() {
       })
     } catch (error) {
       setPageError(`Couldn't approve ${user.name}: ${getErrorMessage(error)}`)
+    }
+
+    async function deleteUser(user: ManagedUser) {
+      if (!db || profile?.role !== 'admin') return
+      if (user.pendingWithdrawalId) {
+        setPageError(`Couldn't delete ${user.name}: a withdrawal is still pending.`)
+        return
+      }
+      if (!window.confirm(`Delete ${user.name}? This action cannot be undone.`)) return
+
+      setPageError('')
+      try {
+        await deleteDoc(doc(collection(db, 'managedUsers'), user.id))
+      } catch (error) {
+        setPageError(`Couldn't delete ${user.name}: ${getErrorMessage(error)}`)
+      }
     }
   }
 
@@ -479,6 +497,7 @@ function App() {
                 isAdmin={isAdmin}
                 onCreate={() => { setEditingUser(null); setIsUserModalOpen(true) }}
                 onEdit={(user) => { setEditingUser(user); setIsUserModalOpen(true) }}
+                onDelete={(user) => void deleteUser(user)}
                 onToggleVisibility={(user) => void toggleUserVisibility(user)}
                 onApproveUser={(user) => void approveUser(user)}
                 onRequestWithdrawal={(user) => openWithdrawalModal(user)}
