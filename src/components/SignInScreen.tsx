@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
-import { GoogleAuthProvider, getRedirectResult, signInWithPopup, signInWithRedirect } from 'firebase/auth'
+import { useState } from 'react'
+import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth'
 import { Cloud, UsersRound } from 'lucide-react'
 import styled from 'styled-components'
+import { SIGN_IN_SCREEN } from '../constants'
 import { auth } from '../firebase'
 import { getErrorMessage } from '../utils'
 
@@ -13,13 +14,6 @@ export function SignInScreen() {
   const [error, setError] = useState('')
   const [isSigningIn, setIsSigningIn] = useState(false)
 
-  useEffect(() => {
-    if (!auth) return
-    void getRedirectResult(auth).catch((redirectError: unknown) => {
-      setError(getSignInErrorMessage(redirectError))
-    })
-  }, [])
-
   async function handleGoogleSignIn() {
     if (!auth) return
 
@@ -28,11 +22,7 @@ export function SignInScreen() {
     const provider = new GoogleAuthProvider()
     provider.setCustomParameters({ prompt: 'select_account' })
     try {
-      if (window.matchMedia('(max-width: 650px)').matches) {
-        await signInWithRedirect(auth, provider)
-      } else {
-        await signInWithPopup(auth, provider)
-      }
+      await signInWithPopup(auth, provider)
     } catch (signInError) {
       setError(getSignInErrorMessage(signInError))
     } finally {
@@ -81,6 +71,10 @@ function getSignInErrorMessage(error: unknown) {
 
   if (errorCode === 'auth/unauthorized-domain') {
     return 'This site domain is not authorized for Firebase sign-in. Add it under Authentication → Settings → Authorized domains in Firebase Console.'
+  }
+
+  if (errorCode === 'auth/popup-blocked') {
+    return SIGN_IN_SCREEN.POPUP_BLOCKED_ERROR
   }
 
   return message

@@ -191,3 +191,7 @@ export const USER_FORM_MODAL = {
   PRIMARY_BUTTON_CLASS: 'primary-button',
   BUTTON_SPINNER_CLASS: 'button-spinner',
 } as const
+
+export const SIGN_IN_SCREEN = {
+  POPUP_BLOCKED_ERROR: 'Your browser blocked the sign-in popup. Allow pop-ups for this site or open the portal in your browser and try again.',
+} as const
