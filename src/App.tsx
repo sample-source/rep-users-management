@@ -415,7 +415,6 @@ function App() {
   }
 
   const visibleCount = users.filter((user) => user.approvalStatus === USER_APPROVAL_STATUS.APPROVED && !user.hidden).length
-  const hiddenCount = users.filter((user) => user.approvalStatus === USER_APPROVAL_STATUS.APPROVED && user.hidden).length
   const displayName = profile?.displayName || authUser?.displayName || authUser?.email?.split('@')[0] || 'Team member'
 
   let portalContent: ReactNode
@@ -440,10 +439,7 @@ function App() {
               count={activeTab === 'users' ? users.length : withdrawals.length}
               onAddUser={() => { setEditingUser(null); setIsUserModalOpen(true) }}
             />
-            <SummaryCards
-              visibleCount={visibleCount}
-              hiddenCount={hiddenCount}
-            />
+            {activeTab === 'withdrawals' && <SummaryCards withdrawalCount={withdrawals.length} />}
             {activeTab === 'users' ? (
               <UserDirectory
                 users={users}

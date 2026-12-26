@@ -694,6 +694,44 @@ button:disabled {
 
 .records-heading,
 .user-record,
+.withdrawal-user-group {
+  overflow: hidden;
+  border: 1px solid #e8e2d8;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.withdrawal-user-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 17px;
+  border-bottom: 1px solid #ebe7df;
+  background: #faf8f3;
+  color: #55545c;
+}
+
+.withdrawal-user-heading > svg {
+  flex: 0 0 auto;
+  color: var(--accent-deep);
+}
+
+.withdrawal-user-heading strong {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.withdrawal-user-heading > span {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: #85838b;
+  font-size: 12px;
+}
+
 .withdrawal-record {
   display: grid;
   align-items: center;
@@ -989,44 +1027,6 @@ button:disabled {
   text-align: right;
 }
 
-.withdrawal-person {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 8px;
-}
-
-.withdrawal-avatar {
-  display: grid;
-  width: 29px;
-  height: 29px;
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: 8px;
-  background: var(--accent-soft);
-  color: var(--accent-deep);
-}
-
-.withdrawal-person > span:last-child {
-  display: grid;
-  min-width: 0;
-  gap: 3px;
-}
-
-.withdrawal-person strong {
-  overflow: hidden;
-  color: #44444f;
-  font-size: 14px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.withdrawal-person small {
-  color: #92929d;
-  font-size: 13px;
-}
-
 .withdrawal-requested,
 .withdrawal-approved,
 .withdrawal-commission {
@@ -1128,6 +1128,7 @@ button:disabled {
 .request-date {
   color: #9999a3;
   font-size: 13px;
+  white-space: nowrap;
 }
 
 .panel-footer {
@@ -2033,8 +2034,24 @@ button:disabled {
     background: #fff;
   }
 
-  .withdrawal-record.mobile-record .withdrawal-person {
+  .mobile-records .withdrawal-user-group {
+    display: grid;
+    gap: 8px;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+  }
+
+  .mobile-records .withdrawal-user-heading {
+    padding: 0 2px 2px;
+    border: 0;
+    background: transparent;
+  }
+
+  .withdrawal-record.mobile-record .request-date {
     grid-column: 1;
+    display: grid;
+    gap: 4px;
   }
 
   .withdrawal-record.mobile-record .withdrawal-status {
