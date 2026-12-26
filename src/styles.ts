@@ -734,6 +734,14 @@ button:disabled {
   border-bottom: 0;
 }
 
+.desktop-records .user-record {
+  margin-block: 5px;
+  border-radius: 8px;
+  outline: 1px solid #e8e2d8;
+  outline-offset: -1px;
+  background: #fff;
+}
+
 .user-record:hover {
   background: #fdfdff;
 }
