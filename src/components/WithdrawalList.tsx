@@ -10,11 +10,13 @@ type WithdrawalListProps = {
   withdrawals: Withdrawal[]
   isLoading: boolean
   isAdmin: boolean
+  currentUserId: string
   onReview: (withdrawal: Withdrawal) => void
+  onCancel: (withdrawal: Withdrawal) => void
   onGoToUsers: () => void
 }
 
-export function WithdrawalList({ withdrawals, isLoading, isAdmin, onReview, onGoToUsers }: WithdrawalListProps) {
+export function WithdrawalList({ withdrawals, isLoading, isAdmin, currentUserId, onReview, onCancel, onGoToUsers }: WithdrawalListProps) {
   const [period, setPeriod] = useState<TimePeriod>('all')
   const filteredWithdrawals = useMemo(
     () => withdrawals
@@ -30,7 +32,14 @@ export function WithdrawalList({ withdrawals, isLoading, isAdmin, onReview, onGo
       <div className="withdrawal-approved"><span className="mobile-label">APPROVED</span>{formatAmount(withdrawal.approvedAmount)}</div>
       <div className="withdrawal-commission"><span className="mobile-label">USER COMMISSION · 10%</span>{formatAmount(withdrawal.commissionAmount)}</div>
       <div className={`withdrawal-status status-${withdrawal.status}`}><span />{withdrawal.status}</div>
-      <div className="withdrawal-action">{isAdmin && <button type="button" className="review-button" onClick={() => onReview(withdrawal)}>{withdrawal.status === 'pending' ? 'Review' : 'Edit decision'}</button>}</div>
+      <div className="withdrawal-action">
+        {isAdmin && withdrawal.status === 'pending' && (
+          <button type="button" className="review-button" onClick={() => onReview(withdrawal)}>Review</button>
+        )}
+        {!isAdmin && withdrawal.status === 'pending' && withdrawal.requestedBy === currentUserId && (
+          <button type="button" className="reject-button" onClick={() => onCancel(withdrawal)}>Cancel request</button>
+        )}
+      </div>
     </div>
   )
 

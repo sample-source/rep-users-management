@@ -4,8 +4,10 @@ import {
   addDoc,
   collection,
   doc,
+  getDocs,
   onSnapshot,
   query,
+  runTransaction,
   serverTimestamp,
   updateDoc,
   where,
@@ -22,6 +24,7 @@ import { UserFormModal } from './components/UserFormModal'
 import { WithdrawalList } from './components/WithdrawalList'
 import { WithdrawalRequestModal } from './components/WithdrawalRequestModal'
 import { WithdrawalReviewModal } from './components/WithdrawalReviewModal'
+import { USER_APPROVAL_STATUS, USER_FORM_MODAL } from './constants'
 import { auth, db } from './firebase'
 import type {
   ActiveTab,
@@ -158,7 +161,14 @@ function App() {
     const stopUsers = onSnapshot(
       usersQuery,
       (snapshot) => {
-        setUsers(snapshot.docs.map((userDocument) => ({ id: userDocument.id, ...userDocument.data() })))
+        setUsers(snapshot.docs.map((userDocument) => {
+          const user = userDocument.data()
+          return {
+            id: userDocument.id,
+            ...user,
+            approvalStatus: user.approvalStatus ?? USER_APPROVAL_STATUS.APPROVED,
+          }
+        }))
         setIsUsersLoading(false)
       },
       (error) => {
@@ -190,10 +200,46 @@ function App() {
     }
   }, [authUser, profile])
 
+  useEffect(() => {
+    const firestore = db
+    if (!firestore || !profile) return
+    const pendingByUser = new Map<string, string>()
+    withdrawals.forEach((withdrawal) => {
+      if (withdrawal.status === 'pending' && !pendingByUser.has(withdrawal.userId)) {
+        pendingByUser.set(withdrawal.userId, withdrawal.id)
+      }
+    })
+
+    pendingByUser.forEach((withdrawalId, userId) => {
+      const user = users.find((managedUser) => managedUser.id === userId)
+      if (user && !user.pendingWithdrawalId) {
+        void updateDoc(doc(collection(firestore, 'managedUsers'), userId), {
+          pendingWithdrawalId: withdrawalId,
+          updatedAt: serverTimestamp(),
+        }).catch((error) => {
+          setPageError(`Couldn't lock user details during a pending withdrawal: ${getErrorMessage(error)}`)
+        })
+      }
+    })
+  }, [profile, users, withdrawals])
+
   async function saveUser(values: UserFormValues) {
     if (!db || !authUser) throw new Error('Firebase is not connected.')
 
     const usersCollection = collection(db, 'managedUsers')
+    const ownerUid = editingUser?.createdBy ?? authUser.uid
+    const ownerUsers = await getDocs(query(usersCollection, where('createdBy', '==', ownerUid)))
+    for (const userDocument of ownerUsers.docs) {
+      if (userDocument.id === editingUser?.id) continue
+      const existingUser = userDocument.data()
+      if (existingUser.aadhaarNumber === values.aadhaarNumber) {
+        throw new Error(USER_FORM_MODAL.DUPLICATE_AADHAAR_ERROR)
+      }
+      if ((existingUser.personalMobileNumber ?? existingUser.phone) === values.personalMobileNumber) {
+        throw new Error(USER_FORM_MODAL.DUPLICATE_PERSONAL_MOBILE_ERROR)
+      }
+    }
+
     if (editingUser) {
       await updateDoc(doc(usersCollection, editingUser.id), {
         ...values,
@@ -204,6 +250,10 @@ function App() {
         ...values,
         createdBy: authUser.uid,
         hidden: false,
+        approvalStatus: profile?.role === 'admin'
+          ? USER_APPROVAL_STATUS.APPROVED
+          : USER_APPROVAL_STATUS.PENDING,
+        pendingWithdrawalId: null,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       })
@@ -225,21 +275,52 @@ function App() {
     }
   }
 
+  async function approveUser(user: ManagedUser) {
+    if (!db || profile?.role !== 'admin') return
+    setPageError('')
+    try {
+      await updateDoc(doc(collection(db, 'managedUsers'), user.id), {
+        approvalStatus: USER_APPROVAL_STATUS.APPROVED,
+        updatedAt: serverTimestamp(),
+      })
+    } catch (error) {
+      setPageError(`Couldn't approve ${user.name}: ${getErrorMessage(error)}`)
+    }
+  }
+
   async function createWithdrawal(user: ManagedUser, amount: number) {
     if (!db || !authUser) throw new Error('Firebase is not connected.')
 
-    await addDoc(collection(db, 'withdrawals'), {
-      userId: user.id,
-      userName: user.name,
-      ownerUid: user.createdBy,
-      requestedBy: authUser.uid,
-      requestedAmount: amount,
-      approvedAmount: null,
-      commissionRate,
-      commissionAmount: null,
-      status: 'pending',
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
+    const userRef = doc(collection(db, 'managedUsers'), user.id)
+    const withdrawalRef = doc(collection(db, 'withdrawals'))
+    await runTransaction(db, async (transaction) => {
+      const currentUser = await transaction.get(userRef)
+      if (!currentUser.exists()) throw new Error('User no longer exists.')
+      const userData = currentUser.data()
+      if (userData.hidden || userData.approvalStatus === USER_APPROVAL_STATUS.PENDING) {
+        throw new Error('This user is not available for a withdrawal.')
+      }
+      if (userData.pendingWithdrawalId) {
+        throw new Error('A withdrawal is already pending for this user.')
+      }
+
+      transaction.update(userRef, {
+        pendingWithdrawalId: withdrawalRef.id,
+        updatedAt: serverTimestamp(),
+      })
+      transaction.set(withdrawalRef, {
+        userId: user.id,
+        userName: user.name,
+        ownerUid: user.createdBy,
+        requestedBy: authUser.uid,
+        requestedAmount: amount,
+        approvedAmount: null,
+        commissionRate,
+        commissionAmount: null,
+        status: 'pending',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
     })
     setWithdrawalUser(null)
     setActiveTab('withdrawals')
@@ -247,16 +328,78 @@ function App() {
 
   async function decideWithdrawal(status: Extract<WithdrawalStatus, 'approved' | 'rejected'>, amount: number) {
     if (!db || !authUser || !reviewedWithdrawal) throw new Error('Firebase is not connected.')
-    await updateDoc(doc(collection(db, 'withdrawals'), reviewedWithdrawal.id), {
-      status,
-      approvedAmount: status === 'approved' ? amount : null,
-      commissionRate,
-      commissionAmount: status === 'approved' ? Math.round(amount * commissionRate) / 100 : null,
-      decidedBy: authUser.uid,
-      decidedAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
+    const withdrawalRef = doc(collection(db, 'withdrawals'), reviewedWithdrawal.id)
+    const userRef = doc(collection(db, 'managedUsers'), reviewedWithdrawal.userId)
+    await runTransaction(db, async (transaction) => {
+      const [currentWithdrawal, currentUser] = await Promise.all([
+        transaction.get(withdrawalRef),
+        transaction.get(userRef),
+      ])
+      if (!currentWithdrawal.exists() || !currentUser.exists()) {
+        throw new Error('The withdrawal or its user no longer exists.')
+      }
+      if (currentWithdrawal.data().status !== 'pending') {
+        throw new Error('This withdrawal has already been reviewed.')
+      }
+      const pendingWithdrawalId = currentUser.data().pendingWithdrawalId
+      if (pendingWithdrawalId && pendingWithdrawalId !== reviewedWithdrawal.id) {
+        throw new Error('The user has a different pending withdrawal.')
+      }
+
+      transaction.update(userRef, {
+        pendingWithdrawalId: null,
+        updatedAt: serverTimestamp(),
+      })
+      transaction.update(withdrawalRef, {
+        status,
+        approvedAmount: status === 'approved' ? amount : null,
+        commissionRate,
+        commissionAmount: status === 'approved' ? Math.round(amount * commissionRate) / 100 : null,
+        decidedBy: authUser.uid,
+        decidedAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
     })
     setReviewedWithdrawal(null)
+  }
+
+  async function cancelWithdrawal(withdrawal: Withdrawal) {
+    if (!db || !authUser || profile?.role !== 'master') return
+    const withdrawalRef = doc(collection(db, 'withdrawals'), withdrawal.id)
+    const userRef = doc(collection(db, 'managedUsers'), withdrawal.userId)
+    setPageError('')
+    try {
+      await runTransaction(db, async (transaction) => {
+        const [currentWithdrawal, currentUser] = await Promise.all([
+          transaction.get(withdrawalRef),
+          transaction.get(userRef),
+        ])
+        if (!currentWithdrawal.exists() || !currentUser.exists()) {
+          throw new Error('The withdrawal or its user no longer exists.')
+        }
+        const currentData = currentWithdrawal.data()
+        if (currentData.status !== 'pending' || currentData.requestedBy !== authUser.uid) {
+          throw new Error('Only your pending withdrawal requests can be cancelled.')
+        }
+        const pendingWithdrawalId = currentUser.data().pendingWithdrawalId
+        if (pendingWithdrawalId && pendingWithdrawalId !== withdrawal.id) {
+          throw new Error('The user has a different pending withdrawal.')
+        }
+
+        transaction.update(userRef, {
+          pendingWithdrawalId: null,
+          updatedAt: serverTimestamp(),
+        })
+        transaction.update(withdrawalRef, {
+          status: 'cancelled',
+          cancelledBy: authUser.uid,
+          cancelledAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        })
+      })
+    } catch (error) {
+      setPageError(`Couldn't cancel the withdrawal request: ${getErrorMessage(error)}`)
+    }
   }
 
   async function handleSignOut() {
@@ -271,8 +414,8 @@ function App() {
     }
   }
 
-  const visibleCount = users.filter((user) => !user.hidden).length
-  const hiddenCount = users.filter((user) => user.hidden).length
+  const visibleCount = users.filter((user) => user.approvalStatus === USER_APPROVAL_STATUS.APPROVED && !user.hidden).length
+  const hiddenCount = users.filter((user) => user.approvalStatus === USER_APPROVAL_STATUS.APPROVED && user.hidden).length
   const pendingCount = withdrawals.filter((withdrawal) => withdrawal.status === 'pending').length
   const commissionTotal = withdrawals
     .filter((withdrawal) => withdrawal.status === 'approved')
@@ -315,6 +458,8 @@ function App() {
                 onCreate={() => { setEditingUser(null); setIsUserModalOpen(true) }}
                 onEdit={(user) => { setEditingUser(user); setIsUserModalOpen(true) }}
                 onToggleVisibility={(user) => void toggleUserVisibility(user)}
+                onApproveUser={(user) => void approveUser(user)}
+                pendingWithdrawalUserIds={withdrawals.filter((withdrawal) => withdrawal.status === 'pending').map((withdrawal) => withdrawal.userId)}
                 onRequestWithdrawal={setWithdrawalUser}
               />
             ) : (
@@ -322,14 +467,15 @@ function App() {
                 withdrawals={withdrawals}
                 isLoading={areWithdrawalsLoading}
                 isAdmin={isAdmin}
+                currentUserId={authUser.uid}
                 onReview={setReviewedWithdrawal}
+                onCancel={(withdrawal) => void cancelWithdrawal(withdrawal)}
                 onGoToUsers={() => setActiveTab('users')}
               />
             )}
-            <footer className="portal-footer"><span>People workspace</span><span><span className="footer-green-dot" />Connected to Firebase</span></footer>
           </div>
         </main>
-        {isUserModalOpen && <UserFormModal user={editingUser} onClose={() => setIsUserModalOpen(false)} onSave={saveUser} />}
+        {isUserModalOpen && <UserFormModal user={editingUser} requireAdminApproval={profile.role === 'master'} onClose={() => setIsUserModalOpen(false)} onSave={saveUser} />}
         {withdrawalUser && <WithdrawalRequestModal user={withdrawalUser} onClose={() => setWithdrawalUser(null)} onSubmit={(amount) => createWithdrawal(withdrawalUser, amount)} />}
         {reviewedWithdrawal && isAdmin && <WithdrawalReviewModal withdrawal={reviewedWithdrawal} onClose={() => setReviewedWithdrawal(null)} onDecision={decideWithdrawal} />}
       </div>

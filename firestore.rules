@@ -23,18 +23,108 @@ service cloud.firestore {
 
     function validManagedUser() {
       return request.resource.data.keys().hasOnly([
-          'name', 'email', 'phone', 'createdBy', 'hidden', 'createdAt', 'updatedAt'
+          'name', 'email', 'phone', 'firstName', 'lastName', 'aadhaarNumber',
+          'aadhaarMobileNumber', 'personalMobileNumber', 'dateOfBirth',
+          'bankName', 'branchName', 'accountNumber', 'ifscCode', 'createdBy',
+          'hidden', 'approvalStatus', 'pendingWithdrawalId', 'createdAt', 'updatedAt'
         ])
         && request.resource.data.keys().hasAll([
-          'name', 'email', 'phone', 'createdBy', 'hidden', 'createdAt', 'updatedAt'
+          'name', 'phone', 'createdBy', 'hidden', 'createdAt', 'updatedAt'
         ])
         && request.resource.data.name is string
-        && request.resource.data.email is string
+        && (!('email' in request.resource.data.keys()) || request.resource.data.email is string)
         && request.resource.data.phone is string
         && request.resource.data.createdBy is string
         && request.resource.data.hidden is bool
-        && request.resource.data.createdAt == request.time
+        && (!('approvalStatus' in request.resource.data.keys())
+          || request.resource.data.approvalStatus in ['pending', 'approved'])
+        && (!('pendingWithdrawalId' in request.resource.data.keys())
+          || request.resource.data.pendingWithdrawalId == null
+          || request.resource.data.pendingWithdrawalId is string)
         && request.resource.data.updatedAt == request.time;
+    }
+
+    function validAdminManagedUserMarkerUpdate(userId) {
+      return request.resource.data.get('pendingWithdrawalId', null)
+          == resource.data.get('pendingWithdrawalId', null)
+        || (
+          resource.data.get('pendingWithdrawalId', null) is string
+          && request.resource.data.get('pendingWithdrawalId', null) == null
+          && getAfter(/databases/$(database)/documents/withdrawals/$(resource.data.pendingWithdrawalId)).data.userId == userId
+          && getAfter(/databases/$(database)/documents/withdrawals/$(resource.data.pendingWithdrawalId)).data.status != 'pending'
+        )
+
+        || (
+          resource.data.get('pendingWithdrawalId', null) == null
+          && request.resource.data.pendingWithdrawalId is string
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'pendingWithdrawalId', 'updatedAt'
+          ])
+          && existsAfter(/databases/$(database)/documents/withdrawals/$(request.resource.data.pendingWithdrawalId))
+          && getAfter(/databases/$(database)/documents/withdrawals/$(request.resource.data.pendingWithdrawalId)).data.userId == userId
+          && getAfter(/databases/$(database)/documents/withdrawals/$(request.resource.data.pendingWithdrawalId)).data.ownerUid == resource.data.createdBy
+          && getAfter(/databases/$(database)/documents/withdrawals/$(request.resource.data.pendingWithdrawalId)).data.status == 'pending'
+        );
+    }
+
+    function masterManagedUserUpdateAllowed(userId) {
+      return isMaster()
+        && resource.data.createdBy == request.auth.uid
+        && (
+          (
+            resource.data.get('pendingWithdrawalId', null) == null
+            && request.resource.data.get('pendingWithdrawalId', null) == null
+          )
+          || (
+            resource.data.get('pendingWithdrawalId', null) is string
+            && request.resource.data.get('pendingWithdrawalId', null) == null
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'pendingWithdrawalId', 'updatedAt'
+            ])
+            && getAfter(/databases/$(database)/documents/withdrawals/$(resource.data.pendingWithdrawalId)).data.userId == userId
+            && getAfter(/databases/$(database)/documents/withdrawals/$(resource.data.pendingWithdrawalId)).data.requestedBy == request.auth.uid
+            && getAfter(/databases/$(database)/documents/withdrawals/$(resource.data.pendingWithdrawalId)).data.status == 'cancelled'
+          )
+          || (
+            resource.data.get('pendingWithdrawalId', null) == null
+            && request.resource.data.pendingWithdrawalId is string
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'pendingWithdrawalId', 'updatedAt'
+            ])
+            && existsAfter(/databases/$(database)/documents/withdrawals/$(request.resource.data.pendingWithdrawalId))
+            && getAfter(/databases/$(database)/documents/withdrawals/$(request.resource.data.pendingWithdrawalId)).data.userId == userId
+            && getAfter(/databases/$(database)/documents/withdrawals/$(request.resource.data.pendingWithdrawalId)).data.ownerUid == request.auth.uid
+            && getAfter(/databases/$(database)/documents/withdrawals/$(request.resource.data.pendingWithdrawalId)).data.status == 'pending'
+          )
+        );
+    }
+
+    function validNewManagedUserDetails() {
+      return request.resource.data.keys().hasAll([
+          'firstName', 'lastName', 'aadhaarNumber', 'aadhaarMobileNumber',
+          'personalMobileNumber', 'dateOfBirth', 'bankName', 'branchName',
+          'accountNumber', 'ifscCode'
+        ])
+        && request.resource.data.firstName is string
+        && request.resource.data.firstName.size() > 0
+        && request.resource.data.lastName is string
+        && request.resource.data.lastName.size() > 0
+        && request.resource.data.aadhaarNumber is string
+        && request.resource.data.aadhaarNumber.matches('^[0-9]{12}$')
+        && request.resource.data.aadhaarMobileNumber is string
+        && request.resource.data.aadhaarMobileNumber.matches('^[6-9][0-9]{9}$')
+        && request.resource.data.personalMobileNumber is string
+        && request.resource.data.personalMobileNumber.matches('^[6-9][0-9]{9}$')
+        && request.resource.data.dateOfBirth is string
+        && request.resource.data.dateOfBirth.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.bankName is string
+        && request.resource.data.bankName.size() > 0
+        && request.resource.data.branchName is string
+        && request.resource.data.branchName.size() > 0
+        && request.resource.data.accountNumber is string
+        && request.resource.data.accountNumber.matches('^[0-9]{9,18}$')
+        && request.resource.data.ifscCode is string
+        && request.resource.data.ifscCode.matches('^[A-Z]{4}0[A-Z0-9]{6}$');
     }
 
     match /portalUsers/{userId} {
@@ -47,18 +137,44 @@ service cloud.firestore {
         || (isMaster() && resource.data.createdBy == request.auth.uid);
 
       allow create: if validManagedUser()
+        && validNewManagedUserDetails()
         && request.resource.data.hidden == false
+        && request.resource.data.get('pendingWithdrawalId', null) == null
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
         && (
-          isAdmin()
-          || (isMaster() && request.resource.data.createdBy == request.auth.uid)
+          (isAdmin() && request.resource.data.approvalStatus == 'approved')
+          || (
+            isMaster()
+            && request.resource.data.createdBy == request.auth.uid
+            && request.resource.data.approvalStatus == 'pending'
+          )
         );
 
       allow update: if validManagedUser()
         && request.resource.data.createdBy == resource.data.createdBy
         && request.resource.data.createdAt == resource.data.createdAt
         && (
-          isAdmin()
-          || (isMaster() && resource.data.createdBy == request.auth.uid)
+          !('firstName' in resource.data.keys())
+          && !('firstName' in request.resource.data.keys())
+          || validNewManagedUserDetails()
+        )
+        && (
+          (
+            isAdmin()
+            && validAdminManagedUserMarkerUpdate(userId)
+            && (
+              request.resource.data.get('approvalStatus', 'approved')
+                == resource.data.get('approvalStatus', 'approved')
+              || (
+                resource.data.get('approvalStatus', 'approved') == 'pending'
+                && request.resource.data.get('approvalStatus', 'approved') == 'approved'
+              )
+            )
+          )
+          || masterManagedUserUpdateAllowed(userId)
+          && request.resource.data.get('approvalStatus', 'approved')
+            == resource.data.get('approvalStatus', 'approved')
         );
 
       allow delete: if false;
@@ -94,6 +210,11 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/managedUsers/$(request.resource.data.userId))
         && get(/databases/$(database)/documents/managedUsers/$(request.resource.data.userId)).data.createdBy
           == request.resource.data.ownerUid
+        && get(/databases/$(database)/documents/managedUsers/$(request.resource.data.userId)).data.get('approvalStatus', 'approved')
+          == 'approved'
+        && get(/databases/$(database)/documents/managedUsers/$(request.resource.data.userId)).data.hidden == false
+        && getAfter(/databases/$(database)/documents/managedUsers/$(request.resource.data.userId)).data.pendingWithdrawalId
+          == withdrawalId
         && (
           isAdmin()
           || (
@@ -103,6 +224,8 @@ service cloud.firestore {
         );
 
       allow update: if isAdmin()
+        && resource.data.status == 'pending'
+        && getAfter(/databases/$(database)/documents/managedUsers/$(resource.data.userId)).data.get('pendingWithdrawalId', null) == null
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'status', 'approvedAmount', 'commissionRate', 'commissionAmount',
           'decidedBy', 'decidedAt', 'updatedAt'
@@ -131,6 +254,28 @@ service cloud.firestore {
             && request.resource.data.commissionAmount == null
           )
         );
+
+      allow update: if isMaster()
+        && resource.data.status == 'pending'
+        && resource.data.ownerUid == request.auth.uid
+        && resource.data.requestedBy == request.auth.uid
+        && getAfter(/databases/$(database)/documents/managedUsers/$(resource.data.userId)).data.get('pendingWithdrawalId', null) == null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'cancelledBy', 'cancelledAt', 'updatedAt'
+        ])
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.userName == resource.data.userName
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.requestedBy == resource.data.requestedBy
+        && request.resource.data.requestedAmount == resource.data.requestedAmount
+        && request.resource.data.approvedAmount == null
+        && request.resource.data.commissionRate == resource.data.commissionRate
+        && request.resource.data.commissionAmount == null
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.status == 'cancelled'
+        && request.resource.data.cancelledBy == request.auth.uid
+        && request.resource.data.cancelledAt == request.time
+        && request.resource.data.updatedAt == request.time;
 
       allow delete: if false;
     }
