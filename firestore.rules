@@ -1,0 +1,138 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function portalRole() {
+      return get(/databases/$(database)/documents/portalUsers/$(request.auth.uid)).data.role;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/portalUsers/$(request.auth.uid))
+        && portalRole() == 'admin';
+    }
+
+    function isMaster() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/portalUsers/$(request.auth.uid))
+        && portalRole() == 'master';
+    }
+
+    function validManagedUser() {
+      return request.resource.data.keys().hasOnly([
+          'name', 'email', 'phone', 'createdBy', 'hidden', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'name', 'email', 'phone', 'createdBy', 'hidden', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.email is string
+        && request.resource.data.phone is string
+        && request.resource.data.createdBy is string
+        && request.resource.data.hidden is bool
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    match /portalUsers/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow create, update, delete: if false;
+    }
+
+    match /managedUsers/{userId} {
+      allow get, list: if isAdmin()
+        || (isMaster() && resource.data.createdBy == request.auth.uid);
+
+      allow create: if validManagedUser()
+        && request.resource.data.hidden == false
+        && (
+          isAdmin()
+          || (isMaster() && request.resource.data.createdBy == request.auth.uid)
+        );
+
+      allow update: if validManagedUser()
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
+        && (
+          isAdmin()
+          || (isMaster() && resource.data.createdBy == request.auth.uid)
+        );
+
+      allow delete: if false;
+    }
+
+    match /withdrawals/{withdrawalId} {
+      allow get, list: if isAdmin()
+        || (isMaster() && resource.data.ownerUid == request.auth.uid);
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'userId', 'userName', 'ownerUid', 'requestedBy', 'requestedAmount',
+          'approvedAmount', 'commissionRate', 'commissionAmount', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'userId', 'userName', 'ownerUid', 'requestedBy', 'requestedAmount',
+          'approvedAmount', 'commissionRate', 'commissionAmount', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.userId is string
+        && request.resource.data.userName is string
+        && request.resource.data.ownerUid is string
+        && request.resource.data.requestedBy == request.auth.uid
+        && request.resource.data.requestedAmount is number
+        && request.resource.data.requestedAmount > 0
+        && request.resource.data.approvedAmount == null
+        && request.resource.data.commissionRate == 10
+        && request.resource.data.commissionAmount == null
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && exists(/databases/$(database)/documents/managedUsers/$(request.resource.data.userId))
+        && get(/databases/$(database)/documents/managedUsers/$(request.resource.data.userId)).data.createdBy
+          == request.resource.data.ownerUid
+        && (
+          isAdmin()
+          || (
+            isMaster()
+            && request.resource.data.ownerUid == request.auth.uid
+          )
+        );
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'approvedAmount', 'commissionRate', 'commissionAmount',
+          'decidedBy', 'decidedAt', 'updatedAt'
+        ])
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.userName == resource.data.userName
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.requestedBy == resource.data.requestedBy
+        && request.resource.data.requestedAmount == resource.data.requestedAmount
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.commissionRate == 10
+        && request.resource.data.decidedBy == request.auth.uid
+        && request.resource.data.decidedAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && (
+          (
+            request.resource.data.status == 'approved'
+            && request.resource.data.approvedAmount is number
+            && request.resource.data.approvedAmount > 0
+            && request.resource.data.commissionAmount is number
+            && request.resource.data.commissionAmount >= 0
+          )
+          || (
+            request.resource.data.status == 'rejected'
+            && request.resource.data.approvedAmount == null
+            && request.resource.data.commissionAmount == null
+          )
+        );
+
+      allow delete: if false;
+    }
+  }
+}
